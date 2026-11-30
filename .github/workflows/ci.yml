@@ -7,7 +7,7 @@ on:
 
 jobs:
   verificacao:
-    name: Análise estática e build
+    name: Análise estática, testes e build
     runs-on: ubuntu-latest
 
     steps:
@@ -25,6 +25,19 @@ jobs:
 
       - name: Analisar estilo e qualidade
         run: ./gradlew ktlintCheck detekt
+
+      - name: Instalar as bibliotecas gráficas dos testes de interface
+        run: sudo apt-get update && sudo apt-get install -y libgl1 libegl1 libfontconfig1
+
+      - name: Rodar os testes
+        run: ./gradlew :shared:jvmTest
+
+      - name: Guardar o relatório dos testes
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-dos-testes
+          path: shared/build/reports/tests/jvmTest
 
       - name: Compilar o aplicativo Android
         run: ./gradlew :androidApp:assembleDebug
