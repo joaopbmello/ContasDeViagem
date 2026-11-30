@@ -4,18 +4,22 @@ import io.github.joaopbmello.contasdeviagem.domain.Despesa
 import io.github.joaopbmello.contasdeviagem.domain.ListaDeViagens
 import io.github.joaopbmello.contasdeviagem.domain.RepositorioDeViagens
 import io.github.joaopbmello.contasdeviagem.domain.Viagem
+import kotlinx.coroutines.delay
 
 class RepositorioFalso(
     var viagens: List<Viagem> = emptyList(),
     var falha: Exception? = null,
+    var desatualizada: Boolean = false,
+    private val demoraMs: Long = 0,
 ) : RepositorioDeViagens {
     var chamadasDeListar = 0
         private set
 
     override suspend fun listar(): ListaDeViagens {
         chamadasDeListar++
+        delay(demoraMs)
         falha?.let { throw it }
-        return ListaDeViagens(viagens)
+        return ListaDeViagens(viagens, desatualizada)
     }
 
     override suspend fun criarViagem(viagem: Viagem): Viagem {
