@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.joaopbmello.contasdeviagem.domain.RepositorioDeViagens
 import io.github.joaopbmello.contasdeviagem.presentation.EstadoTela
+import io.github.joaopbmello.contasdeviagem.presentation.paraEstadoDeErro
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -40,7 +41,7 @@ class ViagensViewModel(
                 } catch (
                     @Suppress("TooGenericExceptionCaught") erro: Exception,
                 ) {
-                    EstadoTela.Erro(erro.message ?: "Não foi possível carregar as viagens.")
+                    erro.paraEstadoDeErro()
                 }
             _estado.update { it.copy(tela = tela) }
         }

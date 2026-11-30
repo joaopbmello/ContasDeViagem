@@ -46,8 +46,18 @@ fun ViagensScreen(
                     mensagem = "Cadastre a próxima viagem para começar a lançar as despesas.",
                     modifier = modificador,
                 )
-            is EstadoTela.Erro ->
-                MensagemDeErro(mensagem = tela.mensagem, onTentarDeNovo = onTentarDeNovo, modifier = modificador)
+            EstadoTela.Erro.SemConexao ->
+                ErroDaLista(
+                    erro = EstadoTela.Erro.SemConexao,
+                    onTentarDeNovo = onTentarDeNovo,
+                    modifier = modificador,
+                )
+            EstadoTela.Erro.RespostaInvalida ->
+                ErroDaLista(
+                    erro = EstadoTela.Erro.RespostaInvalida,
+                    onTentarDeNovo = onTentarDeNovo,
+                    modifier = modificador,
+                )
             is EstadoTela.Sucesso ->
                 LazyColumn(
                     modifier = modificador.fillMaxSize(),
@@ -64,4 +74,13 @@ fun ViagensScreen(
                 }
         }
     }
+}
+
+@Composable
+private fun ErroDaLista(
+    erro: EstadoTela.Erro,
+    onTentarDeNovo: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    MensagemDeErro(titulo = erro.titulo, mensagem = erro.mensagem, onTentarDeNovo = onTentarDeNovo, modifier = modifier)
 }

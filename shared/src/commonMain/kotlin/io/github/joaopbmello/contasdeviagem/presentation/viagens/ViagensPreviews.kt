@@ -52,13 +52,40 @@ private fun ViagensCarregandoPreview() {
 
 @Preview
 @Composable
-private fun ViagensErroPreview() {
+private fun ViagensSemConexaoPreview() {
     ContasDeViagemTema {
         ViagensScreen(
-            tela = EstadoTela.Erro("Sem conexão. Confira a internet e tente de novo."),
+            tela = EstadoTela.Erro.SemConexao,
             onAbrirViagem = {},
             onNovaViagem = {},
             onTentarDeNovo = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun ViagensRespostaInvalidaPreview() {
+    ContasDeViagemTema {
+        ViagensScreen(
+            tela = EstadoTela.Erro.RespostaInvalida,
+            onAbrirViagem = {},
+            onNovaViagem = {},
+            onTentarDeNovo = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun NovaViagemComAvisoPreview() {
+    ContasDeViagemTema {
+        NovaViagemScreen(
+            formulario = FormularioViagem(destino = "Seridó", inicio = "0112", fim = "0312"),
+            onFormularioChange = {},
+            onSalvar = {},
+            onVoltar = {},
+            aviso = "Sem conexão: nada foi salvo. Seus dados continuam aqui; tente de novo.",
         )
     }
 }

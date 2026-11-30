@@ -1,13 +1,13 @@
 package io.github.joaopbmello.contasdeviagem.data.remoto
 
 import io.github.joaopbmello.contasdeviagem.domain.Despesa
+import io.github.joaopbmello.contasdeviagem.domain.FalhaDoBackend
 import io.github.joaopbmello.contasdeviagem.domain.TipoComprovante
 import io.github.joaopbmello.contasdeviagem.domain.Viagem
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockRequestHandleScope
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.respondError
-import io.ktor.client.plugins.ServerResponseException
 import io.ktor.client.request.HttpRequestData
 import io.ktor.client.request.HttpResponseData
 import io.ktor.http.HttpHeaders
@@ -36,7 +36,6 @@ class RepositorioRemotoTest {
     @Test
     fun listarConverteAsViagensEAsDespesasParaODominio() =
         runTest {
-            // criada_em não existe no DTO: precisa ser ignorada, e não quebrar a leitura.
             val json =
                 """
                 [{"id": 7, "destino": "Seridó", "saida": "Natal/RN", "inicio": "01/12", "fim": "03/12",
@@ -88,10 +87,39 @@ class RepositorioRemotoTest {
         }
 
     @Test
-    fun respostaDeErroDoServidorViraExcecao() =
+    fun erro500ViraRespostaInvalida() =
         runTest {
             val repositorio = repositorio { respondError(HttpStatusCode.InternalServerError) }
 
-            assertFailsWith<ServerResponseException> { repositorio.listar() }
+            assertFailsWith<FalhaDoBackend.RespostaInvalida> { repositorio.listar() }
+        }
+
+    @Test
+    fun jsonForaDoFormatoViraRespostaInvalida() =
+        runTest {
+            val json = """{"mensagem": "não é uma lista"}"""
+            val repositorio = repositorio { respond(json, HttpStatusCode.OK, cabecalhoJson) }
+
+            assertFailsWith<FalhaDoBackend.RespostaInvalida> { repositorio.listar() }
+        }
+
+    @Test
+    fun servidorInalcancavelViraSemConexao() =
+        runTest {
+            val repositorio = repositorio { throw FalhaDeSocket() }
+
+            assertFailsWith<FalhaDoBackend.SemConexao> { repositorio.listar() }
+        }
+
+    @Test
+    fun salvarComErroDoServidorViraRespostaInvalida() =
+        runTest {
+            val repositorio = repositorio { respondError(HttpStatusCode.BadRequest) }
+
+            assertFailsWith<FalhaDoBackend.RespostaInvalida> {
+                repositorio.criarViagem(Viagem(0, "Mossoró", "Natal/RN", "05/12", "06/12"))
+            }
         }
 }
+
+private class FalhaDeSocket : Exception("Connection refused")

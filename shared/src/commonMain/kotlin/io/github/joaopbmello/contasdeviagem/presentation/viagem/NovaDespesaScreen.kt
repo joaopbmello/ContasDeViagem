@@ -17,6 +17,8 @@ fun NovaDespesaScreen(
     onSalvar: () -> Unit,
     onVoltar: () -> Unit,
     modifier: Modifier = Modifier,
+    aviso: String? = null,
+    salvando: Boolean = false,
 ) {
     FormularioBase(
         titulo = "Lançar despesa",
@@ -26,6 +28,8 @@ fun NovaDespesaScreen(
         onSalvar = onSalvar,
         onVoltar = onVoltar,
         modifier = modifier,
+        aviso = aviso,
+        salvando = salvando,
     ) {
         CampoFormulario(
             valor = formulario.descricao,

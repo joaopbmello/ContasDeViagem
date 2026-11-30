@@ -18,6 +18,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
 private val larguraMaxima = 600.dp
@@ -33,6 +36,8 @@ fun FormularioBase(
     onVoltar: () -> Unit,
     modifier: Modifier = Modifier,
     subtitulo: String? = null,
+    aviso: String? = null,
+    salvando: Boolean = false,
     campos: @Composable ColumnScope.() -> Unit,
 ) {
     Scaffold(
@@ -53,8 +58,16 @@ fun FormularioBase(
                 verticalArrangement = Arrangement.spacedBy(espacoEntreCampos),
             ) {
                 campos()
-                Button(onClick = onSalvar, enabled = podeSalvar, modifier = Modifier.fillMaxWidth()) {
-                    Text(text = rotuloSalvar)
+                if (aviso != null) {
+                    Text(
+                        text = aviso,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                }
+                Button(onClick = onSalvar, enabled = podeSalvar && !salvando, modifier = Modifier.fillMaxWidth()) {
+                    Text(text = if (salvando) "Salvando…" else rotuloSalvar)
                 }
                 if (!podeSalvar) {
                     Text(
