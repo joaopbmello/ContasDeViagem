@@ -3,7 +3,8 @@ package io.github.joaopbmello.contasdeviagem.presentation.viagens
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.joaopbmello.contasdeviagem.data.RepositorioEmMemoria
-import io.github.joaopbmello.contasdeviagem.domain.Viagem
+import io.github.joaopbmello.contasdeviagem.presentation.EstadoTela
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -11,7 +12,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class EstadoViagens(
-    val viagens: List<Viagem> = emptyList(),
+    val tela: EstadoTela = EstadoTela.Carregando,
     val selecionada: Int? = null,
 )
 
@@ -26,11 +27,26 @@ class ViagensViewModel(
     }
 
     fun carregar() {
+        if (_estado.value.tela !is EstadoTela.Sucesso) {
+            _estado.update { it.copy(tela = EstadoTela.Carregando) }
+        }
         viewModelScope.launch {
-            val viagens = repositorio.listar()
-            _estado.update { it.copy(viagens = viagens) }
+            val tela =
+                try {
+                    val viagens = repositorio.listar()
+                    if (viagens.isEmpty()) EstadoTela.Vazio else EstadoTela.Sucesso(viagens)
+                } catch (cancelamento: CancellationException) {
+                    throw cancelamento
+                } catch (
+                    @Suppress("TooGenericExceptionCaught") erro: Exception,
+                ) {
+                    EstadoTela.Erro(erro.message ?: "Não foi possível carregar as viagens.")
+                }
+            _estado.update { it.copy(tela = tela) }
         }
     }
+
+    fun tentarDeNovo() = carregar()
 
     fun selecionar(id: Int) {
         _estado.update { it.copy(selecionada = id) }

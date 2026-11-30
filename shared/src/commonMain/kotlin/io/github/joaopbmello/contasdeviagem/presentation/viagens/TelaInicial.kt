@@ -5,41 +5,37 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import io.github.joaopbmello.contasdeviagem.domain.Viagem
+import io.github.joaopbmello.contasdeviagem.presentation.EstadoTela
 import io.github.joaopbmello.contasdeviagem.presentation.componentes.EstadoVazio
 import io.github.joaopbmello.contasdeviagem.presentation.viagem.ViagemScreen
+import io.github.joaopbmello.contasdeviagem.presentation.viagensOuVazio
 
 private const val PESO_DA_LISTA = 1f
 private const val PESO_DO_DETALHE = 1.5f
 
-/**
- * Início do app, adaptado à largura da janela.
- *
- * Janela compacta (celular em pé): só a lista, e tocar numa viagem abre outra tela.
- * Janela larga (celular deitado, tablet, desktop): lista e viagem aberta lado a lado.
- * A decisão de layout fica separada do conteúdo, que é o mesmo nas duas larguras.
- */
 @Composable
 fun TelaInicial(
     largo: Boolean,
-    viagens: List<Viagem>,
+    tela: EstadoTela,
     selecionada: Int?,
     onAbrirViagem: (Int) -> Unit,
     onNovaViagem: () -> Unit,
     onLancarDespesa: (Int) -> Unit,
+    onTentarDeNovo: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (largo) {
         Row(modifier = modifier.fillMaxSize()) {
             ViagensScreen(
-                viagens = viagens,
+                tela = tela,
                 onAbrirViagem = onAbrirViagem,
                 onNovaViagem = onNovaViagem,
+                onTentarDeNovo = onTentarDeNovo,
                 selecionada = selecionada,
                 modifier = Modifier.weight(PESO_DA_LISTA),
             )
             VerticalDivider()
-            val viagem = viagens.find { it.id == selecionada }
+            val viagem = tela.viagensOuVazio.find { it.id == selecionada }
             if (viagem == null) {
                 EstadoVazio(
                     titulo = "Nenhuma viagem aberta",
@@ -56,9 +52,10 @@ fun TelaInicial(
         }
     } else {
         ViagensScreen(
-            viagens = viagens,
+            tela = tela,
             onAbrirViagem = onAbrirViagem,
             onNovaViagem = onNovaViagem,
+            onTentarDeNovo = onTentarDeNovo,
             modifier = modifier,
         )
     }
