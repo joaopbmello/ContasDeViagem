@@ -1,6 +1,6 @@
 package io.github.joaopbmello.contasdeviagem.di
 
-import io.github.joaopbmello.contasdeviagem.data.RepositorioEmMemoria
+import io.github.joaopbmello.contasdeviagem.data.remoto.RepositorioRemoto
 import io.github.joaopbmello.contasdeviagem.domain.Despesa
 import io.github.joaopbmello.contasdeviagem.domain.RepositorioDeViagens
 import io.github.joaopbmello.contasdeviagem.domain.Viagem
@@ -29,15 +29,15 @@ class ModuloDoAppTest {
     }
 
     @Test
-    fun montaORepositorioEmMemoriaPorPadrao() {
+    fun montaORepositorioRemotoPorPadrao() {
         val modulo = ModuloDoApp()
 
-        assertIs<RepositorioEmMemoria>(modulo.repositorio)
+        assertIs<RepositorioRemoto>(modulo.repositorio)
     }
 
     @Test
     fun montaTodosOsViewModels() {
-        val modulo = ModuloDoApp()
+        val modulo = ModuloDoApp(repositorio = RepositorioVazio())
 
         assertNotNull(modulo.viagensViewModel())
         assertNotNull(modulo.novaViagemViewModel())
