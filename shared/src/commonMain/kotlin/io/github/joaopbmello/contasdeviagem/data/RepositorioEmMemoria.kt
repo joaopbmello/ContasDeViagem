@@ -1,6 +1,7 @@
 package io.github.joaopbmello.contasdeviagem.data
 
 import io.github.joaopbmello.contasdeviagem.domain.Despesa
+import io.github.joaopbmello.contasdeviagem.domain.RepositorioDeViagens
 import io.github.joaopbmello.contasdeviagem.domain.Viagem
 import io.github.joaopbmello.contasdeviagem.domain.comDespesa
 import io.github.joaopbmello.contasdeviagem.domain.comNovaViagem
@@ -12,21 +13,21 @@ private const val DEMORA_PADRAO_MS = 800L
 class RepositorioEmMemoria(
     viagensIniciais: List<Viagem> = emptyList(),
     private val demoraMs: Long = DEMORA_PADRAO_MS,
-) {
+) : RepositorioDeViagens {
     private var viagens = viagensIniciais
 
-    suspend fun listar(): List<Viagem> {
+    override suspend fun listar(): List<Viagem> {
         delay(demoraMs)
         return viagens
     }
 
-    suspend fun criarViagem(viagem: Viagem): Viagem {
+    override suspend fun criarViagem(viagem: Viagem): Viagem {
         val criada = viagem.copy(id = viagens.proximoId())
         viagens = viagens.comNovaViagem(criada)
         return criada
     }
 
-    suspend fun criarDespesa(
+    override suspend fun criarDespesa(
         viagemId: Int,
         despesa: Despesa,
     ): Despesa {

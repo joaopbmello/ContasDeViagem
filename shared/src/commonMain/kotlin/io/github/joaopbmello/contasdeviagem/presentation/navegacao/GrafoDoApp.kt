@@ -13,15 +13,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
-import io.github.joaopbmello.contasdeviagem.data.RepositorioEmMemoria
+import io.github.joaopbmello.contasdeviagem.di.ModuloDoApp
 import io.github.joaopbmello.contasdeviagem.presentation.EstadoTela
 import io.github.joaopbmello.contasdeviagem.presentation.componentes.Carregando
 import io.github.joaopbmello.contasdeviagem.presentation.componentes.MensagemDeErro
 import io.github.joaopbmello.contasdeviagem.presentation.viagem.NovaDespesaScreen
-import io.github.joaopbmello.contasdeviagem.presentation.viagem.NovaDespesaViewModel
 import io.github.joaopbmello.contasdeviagem.presentation.viagem.ViagemScreen
 import io.github.joaopbmello.contasdeviagem.presentation.viagens.NovaViagemScreen
-import io.github.joaopbmello.contasdeviagem.presentation.viagens.NovaViagemViewModel
 import io.github.joaopbmello.contasdeviagem.presentation.viagens.TelaInicial
 import io.github.joaopbmello.contasdeviagem.presentation.viagens.ViagensViewModel
 import io.github.joaopbmello.contasdeviagem.presentation.viagensOuVazio
@@ -29,7 +27,7 @@ import io.github.joaopbmello.contasdeviagem.presentation.viagensOuVazio
 @Composable
 fun GrafoDoApp(
     viagensViewModel: ViagensViewModel,
-    repositorio: RepositorioEmMemoria,
+    modulo: ModuloDoApp,
     largo: Boolean,
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
@@ -50,8 +48,8 @@ fun GrafoDoApp(
             )
         }
         destinoDaViagem(navController, viagensViewModel)
-        destinoNovaViagem(navController, viagensViewModel, repositorio)
-        destinoNovaDespesa(navController, viagensViewModel, repositorio)
+        destinoNovaViagem(navController, viagensViewModel, modulo)
+        destinoNovaDespesa(navController, viagensViewModel, modulo)
     }
 }
 
@@ -79,10 +77,10 @@ private fun NavGraphBuilder.destinoDaViagem(
 private fun NavGraphBuilder.destinoNovaViagem(
     navController: NavHostController,
     viagensViewModel: ViagensViewModel,
-    repositorio: RepositorioEmMemoria,
+    modulo: ModuloDoApp,
 ) {
     composable<NovaViagem> {
-        val viewModel = viewModel { NovaViagemViewModel(repositorio) }
+        val viewModel = viewModel { modulo.novaViagemViewModel() }
         val estado by viewModel.estado.collectAsStateWithLifecycle()
         LaunchedEffect(estado.idCriado) {
             estado.idCriado?.let { id ->
@@ -103,11 +101,11 @@ private fun NavGraphBuilder.destinoNovaViagem(
 private fun NavGraphBuilder.destinoNovaDespesa(
     navController: NavHostController,
     viagensViewModel: ViagensViewModel,
-    repositorio: RepositorioEmMemoria,
+    modulo: ModuloDoApp,
 ) {
     composable<NovaDespesa> { entrada ->
         val viagemId = entrada.toRoute<NovaDespesa>().viagemId
-        val viewModel = viewModel { NovaDespesaViewModel(repositorio, viagemId) }
+        val viewModel = viewModel { modulo.novaDespesaViewModel(viagemId) }
         val estado by viewModel.estado.collectAsStateWithLifecycle()
         val estadoDasViagens by viagensViewModel.estado.collectAsStateWithLifecycle()
         LaunchedEffect(estado.salva) {
