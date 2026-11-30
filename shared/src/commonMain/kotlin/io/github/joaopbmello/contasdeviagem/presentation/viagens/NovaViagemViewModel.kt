@@ -2,7 +2,7 @@ package io.github.joaopbmello.contasdeviagem.presentation.viagens
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import io.github.joaopbmello.contasdeviagem.data.RepositorioEmMemoria
+import io.github.joaopbmello.contasdeviagem.domain.RepositorioDeViagens
 import io.github.joaopbmello.contasdeviagem.presentation.FormularioViagem
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,7 +16,7 @@ data class EstadoNovaViagem(
 )
 
 class NovaViagemViewModel(
-    private val repositorio: RepositorioEmMemoria,
+    private val repositorio: RepositorioDeViagens,
 ) : ViewModel() {
     private val _estado = MutableStateFlow(EstadoNovaViagem())
     val estado: StateFlow<EstadoNovaViagem> = _estado.asStateFlow()
