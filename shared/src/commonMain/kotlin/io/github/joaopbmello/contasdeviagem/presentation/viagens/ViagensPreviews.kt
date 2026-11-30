@@ -2,6 +2,7 @@ package io.github.joaopbmello.contasdeviagem.presentation.viagens
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
+import io.github.joaopbmello.contasdeviagem.presentation.EstadoTela
 import io.github.joaopbmello.contasdeviagem.presentation.FormularioViagem
 import io.github.joaopbmello.contasdeviagem.presentation.tema.ContasDeViagemTema
 import io.github.joaopbmello.contasdeviagem.presentation.viagensDeExemplo
@@ -10,7 +11,12 @@ import io.github.joaopbmello.contasdeviagem.presentation.viagensDeExemplo
 @Composable
 private fun ViagensComDadosPreview() {
     ContasDeViagemTema {
-        ViagensScreen(viagens = viagensDeExemplo, onAbrirViagem = {}, onNovaViagem = {})
+        ViagensScreen(
+            tela = EstadoTela.Sucesso(viagensDeExemplo),
+            onAbrirViagem = {},
+            onNovaViagem = {},
+            onTentarDeNovo = {},
+        )
     }
 }
 
@@ -18,7 +24,13 @@ private fun ViagensComDadosPreview() {
 @Composable
 private fun ViagensEscuroPreview() {
     ContasDeViagemTema(escuro = true) {
-        ViagensScreen(viagens = viagensDeExemplo, onAbrirViagem = {}, onNovaViagem = {}, selecionada = 1)
+        ViagensScreen(
+            tela = EstadoTela.Sucesso(viagensDeExemplo),
+            onAbrirViagem = {},
+            onNovaViagem = {},
+            onTentarDeNovo = {},
+            selecionada = 1,
+        )
     }
 }
 
@@ -26,7 +38,28 @@ private fun ViagensEscuroPreview() {
 @Composable
 private fun ViagensVaziaPreview() {
     ContasDeViagemTema {
-        ViagensScreen(viagens = emptyList(), onAbrirViagem = {}, onNovaViagem = {})
+        ViagensScreen(tela = EstadoTela.Vazio, onAbrirViagem = {}, onNovaViagem = {}, onTentarDeNovo = {})
+    }
+}
+
+@Preview
+@Composable
+private fun ViagensCarregandoPreview() {
+    ContasDeViagemTema {
+        ViagensScreen(tela = EstadoTela.Carregando, onAbrirViagem = {}, onNovaViagem = {}, onTentarDeNovo = {})
+    }
+}
+
+@Preview
+@Composable
+private fun ViagensErroPreview() {
+    ContasDeViagemTema {
+        ViagensScreen(
+            tela = EstadoTela.Erro("Sem conexão. Confira a internet e tente de novo."),
+            onAbrirViagem = {},
+            onNovaViagem = {},
+            onTentarDeNovo = {},
+        )
     }
 }
 

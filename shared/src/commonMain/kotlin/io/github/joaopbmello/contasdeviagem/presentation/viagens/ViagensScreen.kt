@@ -12,24 +12,21 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import io.github.joaopbmello.contasdeviagem.domain.Viagem
+import io.github.joaopbmello.contasdeviagem.presentation.EstadoTela
 import io.github.joaopbmello.contasdeviagem.presentation.componentes.BarraDeTopo
+import io.github.joaopbmello.contasdeviagem.presentation.componentes.Carregando
 import io.github.joaopbmello.contasdeviagem.presentation.componentes.EstadoVazio
+import io.github.joaopbmello.contasdeviagem.presentation.componentes.MensagemDeErro
 
 private val espacoDaLista = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp)
 private val espacoEntreItens = 8.dp
 
-/**
- * Lista de viagens, que é o início do app.
- *
- * Não guarda estado: recebe as viagens e devolve os eventos. [selecionada] destaca a viagem
- * aberta ao lado quando a janela é larga.
- */
 @Composable
 fun ViagensScreen(
-    viagens: List<Viagem>,
+    tela: EstadoTela,
     onAbrirViagem: (Int) -> Unit,
     onNovaViagem: () -> Unit,
+    onTentarDeNovo: () -> Unit,
     modifier: Modifier = Modifier,
     selecionada: Int? = null,
 ) {
@@ -40,26 +37,31 @@ fun ViagensScreen(
             ExtendedFloatingActionButton(onClick = onNovaViagem) { Text(text = "Nova viagem") }
         },
     ) { espacoDoScaffold ->
-        if (viagens.isEmpty()) {
-            EstadoVazio(
-                titulo = "Nenhuma viagem cadastrada",
-                mensagem = "Cadastre a próxima viagem para começar a lançar as despesas.",
-                modifier = Modifier.padding(espacoDoScaffold),
-            )
-        } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize().padding(espacoDoScaffold),
-                contentPadding = espacoDaLista,
-                verticalArrangement = Arrangement.spacedBy(espacoEntreItens),
-            ) {
-                items(items = viagens, key = { it.id }) { viagem ->
-                    ViagemItem(
-                        viagem = viagem,
-                        onClick = { onAbrirViagem(viagem.id) },
-                        selecionada = viagem.id == selecionada,
-                    )
+        val modificador = Modifier.padding(espacoDoScaffold)
+        when (tela) {
+            EstadoTela.Carregando -> Carregando(modifier = modificador)
+            EstadoTela.Vazio ->
+                EstadoVazio(
+                    titulo = "Nenhuma viagem cadastrada",
+                    mensagem = "Cadastre a próxima viagem para começar a lançar as despesas.",
+                    modifier = modificador,
+                )
+            is EstadoTela.Erro ->
+                MensagemDeErro(mensagem = tela.mensagem, onTentarDeNovo = onTentarDeNovo, modifier = modificador)
+            is EstadoTela.Sucesso ->
+                LazyColumn(
+                    modifier = modificador.fillMaxSize(),
+                    contentPadding = espacoDaLista,
+                    verticalArrangement = Arrangement.spacedBy(espacoEntreItens),
+                ) {
+                    items(items = tela.viagens, key = { it.id }) { viagem ->
+                        ViagemItem(
+                            viagem = viagem,
+                            onClick = { onAbrirViagem(viagem.id) },
+                            selecionada = viagem.id == selecionada,
+                        )
+                    }
                 }
-            }
         }
     }
 }

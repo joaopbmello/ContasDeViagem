@@ -5,13 +5,20 @@ import io.github.joaopbmello.contasdeviagem.domain.Viagem
 import io.github.joaopbmello.contasdeviagem.domain.comDespesa
 import io.github.joaopbmello.contasdeviagem.domain.comNovaViagem
 import io.github.joaopbmello.contasdeviagem.domain.proximoId
+import kotlinx.coroutines.delay
+
+private const val DEMORA_PADRAO_MS = 800L
 
 class RepositorioEmMemoria(
     viagensIniciais: List<Viagem> = emptyList(),
+    private val demoraMs: Long = DEMORA_PADRAO_MS,
 ) {
     private var viagens = viagensIniciais
 
-    suspend fun listar(): List<Viagem> = viagens
+    suspend fun listar(): List<Viagem> {
+        delay(demoraMs)
+        return viagens
+    }
 
     suspend fun criarViagem(viagem: Viagem): Viagem {
         val criada = viagem.copy(id = viagens.proximoId())

@@ -14,6 +14,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import io.github.joaopbmello.contasdeviagem.data.RepositorioEmMemoria
+import io.github.joaopbmello.contasdeviagem.presentation.EstadoTela
+import io.github.joaopbmello.contasdeviagem.presentation.componentes.Carregando
+import io.github.joaopbmello.contasdeviagem.presentation.componentes.MensagemDeErro
 import io.github.joaopbmello.contasdeviagem.presentation.viagem.NovaDespesaScreen
 import io.github.joaopbmello.contasdeviagem.presentation.viagem.NovaDespesaViewModel
 import io.github.joaopbmello.contasdeviagem.presentation.viagem.ViagemScreen
@@ -21,6 +24,7 @@ import io.github.joaopbmello.contasdeviagem.presentation.viagens.NovaViagemScree
 import io.github.joaopbmello.contasdeviagem.presentation.viagens.NovaViagemViewModel
 import io.github.joaopbmello.contasdeviagem.presentation.viagens.TelaInicial
 import io.github.joaopbmello.contasdeviagem.presentation.viagens.ViagensViewModel
+import io.github.joaopbmello.contasdeviagem.presentation.viagensOuVazio
 
 @Composable
 fun GrafoDoApp(
@@ -35,13 +39,14 @@ fun GrafoDoApp(
             val estado by viagensViewModel.estado.collectAsStateWithLifecycle()
             TelaInicial(
                 largo = largo,
-                viagens = estado.viagens,
+                tela = estado.tela,
                 selecionada = estado.selecionada,
                 onAbrirViagem = { id ->
                     if (largo) viagensViewModel.selecionar(id) else navController.navigate(ViagemDetalhe(id))
                 },
                 onNovaViagem = { navController.navigate(NovaViagem) },
                 onLancarDespesa = { id -> navController.navigate(NovaDespesa(id)) },
+                onTentarDeNovo = viagensViewModel::tentarDeNovo,
             )
         }
         destinoDaViagem(navController, viagensViewModel)
@@ -57,11 +62,17 @@ private fun NavGraphBuilder.destinoDaViagem(
     composable<ViagemDetalhe>(deepLinks = listOf(navDeepLink<ViagemDetalhe>(basePath = BASE_DO_DEEP_LINK))) { entrada ->
         val id = entrada.toRoute<ViagemDetalhe>().id
         val estado by viagensViewModel.estado.collectAsStateWithLifecycle()
-        ViagemScreen(
-            viagem = estado.viagens.find { it.id == id },
-            onLancarDespesa = { navController.navigate(NovaDespesa(id)) },
-            onVoltar = { navController.navigateUp() },
-        )
+        // Aberta por deep link, a viagem pode chegar antes de a lista terminar de carregar.
+        when (val tela = estado.tela) {
+            EstadoTela.Carregando -> Carregando(descricao = "Carregando a viagem")
+            is EstadoTela.Erro -> MensagemDeErro(tela.mensagem, onTentarDeNovo = viagensViewModel::tentarDeNovo)
+            EstadoTela.Vazio, is EstadoTela.Sucesso ->
+                ViagemScreen(
+                    viagem = tela.viagensOuVazio.find { it.id == id },
+                    onLancarDespesa = { navController.navigate(NovaDespesa(id)) },
+                    onVoltar = { navController.navigateUp() },
+                )
+        }
     }
 }
 
@@ -107,7 +118,7 @@ private fun NavGraphBuilder.destinoNovaDespesa(
         }
         NovaDespesaScreen(
             nomeDaViagem =
-                estadoDasViagens.viagens
+                estadoDasViagens.tela.viagensOuVazio
                     .find { it.id == viagemId }
                     ?.destino
                     .orEmpty(),
