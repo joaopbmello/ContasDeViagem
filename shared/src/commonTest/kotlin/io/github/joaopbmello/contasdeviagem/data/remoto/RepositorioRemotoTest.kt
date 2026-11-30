@@ -45,7 +45,7 @@ class RepositorioRemotoTest {
                 """.trimIndent()
             val repositorio = repositorio { respond(json, HttpStatusCode.OK, cabecalhoJson) }
 
-            val viagens = repositorio.listar()
+            val viagens = repositorio.listar().viagens
 
             val esperada =
                 Viagem(

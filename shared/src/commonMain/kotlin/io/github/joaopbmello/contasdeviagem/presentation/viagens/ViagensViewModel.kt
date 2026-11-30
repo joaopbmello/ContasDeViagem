@@ -34,8 +34,12 @@ class ViagensViewModel(
         viewModelScope.launch {
             val tela =
                 try {
-                    val viagens = repositorio.listar()
-                    if (viagens.isEmpty()) EstadoTela.Vazio else EstadoTela.Sucesso(viagens)
+                    val lista = repositorio.listar()
+                    if (lista.viagens.isEmpty()) {
+                        EstadoTela.Vazio
+                    } else {
+                        EstadoTela.Sucesso(lista.viagens, lista.desatualizada)
+                    }
                 } catch (cancelamento: CancellationException) {
                     throw cancelamento
                 } catch (

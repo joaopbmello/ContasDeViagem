@@ -36,6 +36,19 @@ private fun ViagensEscuroPreview() {
 
 @Preview
 @Composable
+private fun ViagensDesatualizadaPreview() {
+    ContasDeViagemTema {
+        ViagensScreen(
+            tela = EstadoTela.Sucesso(viagensDeExemplo, desatualizada = true),
+            onAbrirViagem = {},
+            onNovaViagem = {},
+            onTentarDeNovo = {},
+        )
+    }
+}
+
+@Preview
+@Composable
 private fun ViagensVaziaPreview() {
     ContasDeViagemTema {
         ViagensScreen(tela = EstadoTela.Vazio, onAbrirViagem = {}, onNovaViagem = {}, onTentarDeNovo = {})

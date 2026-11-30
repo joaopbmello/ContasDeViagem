@@ -60,6 +60,7 @@ private fun NavGraphBuilder.destinoDaViagem(
     composable<ViagemDetalhe>(deepLinks = listOf(navDeepLink<ViagemDetalhe>(basePath = BASE_DO_DEEP_LINK))) { entrada ->
         val id = entrada.toRoute<ViagemDetalhe>().id
         val estado by viagensViewModel.estado.collectAsStateWithLifecycle()
+
         when (val tela = estado.tela) {
             EstadoTela.Carregando -> Carregando(descricao = "Carregando a viagem")
             is EstadoTela.Erro ->

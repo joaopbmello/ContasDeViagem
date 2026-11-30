@@ -1,6 +1,7 @@
 package io.github.joaopbmello.contasdeviagem.presentation
 
 import io.github.joaopbmello.contasdeviagem.domain.Despesa
+import io.github.joaopbmello.contasdeviagem.domain.ListaDeViagens
 import io.github.joaopbmello.contasdeviagem.domain.RepositorioDeViagens
 import io.github.joaopbmello.contasdeviagem.domain.Viagem
 
@@ -11,10 +12,10 @@ class RepositorioFalso(
     var chamadasDeListar = 0
         private set
 
-    override suspend fun listar(): List<Viagem> {
+    override suspend fun listar(): ListaDeViagens {
         chamadasDeListar++
         falha?.let { throw it }
-        return viagens
+        return ListaDeViagens(viagens)
     }
 
     override suspend fun criarViagem(viagem: Viagem): Viagem {

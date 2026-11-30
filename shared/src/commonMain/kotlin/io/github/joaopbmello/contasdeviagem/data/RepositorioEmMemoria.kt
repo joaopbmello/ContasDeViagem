@@ -1,6 +1,7 @@
 package io.github.joaopbmello.contasdeviagem.data
 
 import io.github.joaopbmello.contasdeviagem.domain.Despesa
+import io.github.joaopbmello.contasdeviagem.domain.ListaDeViagens
 import io.github.joaopbmello.contasdeviagem.domain.RepositorioDeViagens
 import io.github.joaopbmello.contasdeviagem.domain.Viagem
 import io.github.joaopbmello.contasdeviagem.domain.comDespesa
@@ -16,9 +17,9 @@ class RepositorioEmMemoria(
 ) : RepositorioDeViagens {
     private var viagens = viagensIniciais
 
-    override suspend fun listar(): List<Viagem> {
+    override suspend fun listar(): ListaDeViagens {
         delay(demoraMs)
-        return viagens
+        return ListaDeViagens(viagens)
     }
 
     override suspend fun criarViagem(viagem: Viagem): Viagem {

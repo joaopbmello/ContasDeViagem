@@ -2,6 +2,7 @@ package io.github.joaopbmello.contasdeviagem.data.remoto
 
 import io.github.joaopbmello.contasdeviagem.domain.Despesa
 import io.github.joaopbmello.contasdeviagem.domain.FalhaDoBackend
+import io.github.joaopbmello.contasdeviagem.domain.ListaDeViagens
 import io.github.joaopbmello.contasdeviagem.domain.RepositorioDeViagens
 import io.github.joaopbmello.contasdeviagem.domain.Viagem
 import io.ktor.client.HttpClient
@@ -22,15 +23,17 @@ import kotlinx.serialization.SerializationException
 class RepositorioRemoto(
     private val cliente: HttpClient,
 ) : RepositorioDeViagens {
-    override suspend fun listar(): List<Viagem> =
+    override suspend fun listar(): ListaDeViagens =
         traduzindoFalhas {
-            cliente
-                .get("viagens") {
-                    parameter("select", "*,despesas(*)")
-                    parameter("order", "id.desc")
-                    parameter("despesas.order", "id.asc")
-                }.body<List<ViagemDto>>()
-                .map { it.paraDominio() }
+            val viagens =
+                cliente
+                    .get("viagens") {
+                        parameter("select", "*,despesas(*)")
+                        parameter("order", "id.desc")
+                        parameter("despesas.order", "id.asc")
+                    }.body<List<ViagemDto>>()
+                    .map { it.paraDominio() }
+            ListaDeViagens(viagens)
         }
 
     override suspend fun criarViagem(viagem: Viagem): Viagem =
