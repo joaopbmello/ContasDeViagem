@@ -10,9 +10,9 @@ import io.github.joaopbmello.contasdeviagem.presentation.navegacao.GrafoDoApp
 import io.github.joaopbmello.contasdeviagem.presentation.tema.ContasDeViagemTema
 
 @Composable
-fun App() {
+fun App(pastaDeArquivos: String) {
     ContasDeViagemTema {
-        val modulo = remember { ModuloDoApp() }
+        val modulo = remember(pastaDeArquivos) { ModuloDoApp(pastaDeArquivos) }
         val viagensViewModel = viewModel { modulo.viagensViewModel() }
         val largo =
             currentWindowAdaptiveInfo()

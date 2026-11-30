@@ -10,6 +10,7 @@ sealed interface EstadoTela {
 
     data class Sucesso(
         val viagens: List<Viagem>,
+        val desatualizada: Boolean = false,
     ) : EstadoTela
 
     sealed interface Erro : EstadoTela {

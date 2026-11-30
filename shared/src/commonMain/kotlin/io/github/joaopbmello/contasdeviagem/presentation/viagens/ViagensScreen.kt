@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.joaopbmello.contasdeviagem.presentation.EstadoTela
+import io.github.joaopbmello.contasdeviagem.presentation.componentes.AvisoDeDadosSalvos
 import io.github.joaopbmello.contasdeviagem.presentation.componentes.BarraDeTopo
 import io.github.joaopbmello.contasdeviagem.presentation.componentes.Carregando
 import io.github.joaopbmello.contasdeviagem.presentation.componentes.EstadoVazio
@@ -64,6 +65,9 @@ fun ViagensScreen(
                     contentPadding = espacoDaLista,
                     verticalArrangement = Arrangement.spacedBy(espacoEntreItens),
                 ) {
+                    if (tela.desatualizada) {
+                        item(key = "aviso") { AvisoDeDadosSalvos() }
+                    }
                     items(items = tela.viagens, key = { it.id }) { viagem ->
                         ViagemItem(
                             viagem = viagem,

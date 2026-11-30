@@ -68,6 +68,27 @@ fun DespesaDto.paraDominio(): Despesa =
         valorEmCentavos = valorEmCentavos,
     )
 
+fun Viagem.paraDto(): ViagemDto =
+    ViagemDto(
+        id = id.toLong(),
+        destino = destino,
+        saida = saida,
+        inicio = inicio,
+        fim = fim,
+        despesas = despesas.map { it.paraDto(viagemId = id) },
+    )
+
+fun Despesa.paraDto(viagemId: Int): DespesaDto =
+    DespesaDto(
+        id = id.toLongOrNull() ?: 0,
+        viagemId = viagemId.toLong(),
+        data = data,
+        cidade = cidade,
+        descricao = descricao,
+        tipoComprovante = tipoComprovante.name,
+        valorEmCentavos = valorEmCentavos,
+    )
+
 fun Viagem.paraNovaViagemDto(): NovaViagemDto = NovaViagemDto(destino, saida, inicio, fim)
 
 fun Despesa.paraNovaDespesaDto(viagemId: Int): NovaDespesaDto =

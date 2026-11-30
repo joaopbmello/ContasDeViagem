@@ -9,6 +9,12 @@ fun main() =
             onCloseRequest = ::exitApplication,
             title = "ContasDeViagem",
         ) {
-            App()
+            App(
+                pastaDeArquivos =
+                    java.io
+                        .File(System.getProperty("user.home"), ".contasdeviagem")
+                        .apply { mkdirs() }
+                        .absolutePath,
+            )
         }
     }

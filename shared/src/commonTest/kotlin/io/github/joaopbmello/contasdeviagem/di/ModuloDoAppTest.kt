@@ -1,7 +1,8 @@
 package io.github.joaopbmello.contasdeviagem.di
 
-import io.github.joaopbmello.contasdeviagem.data.remoto.RepositorioRemoto
+import io.github.joaopbmello.contasdeviagem.data.RepositorioComCache
 import io.github.joaopbmello.contasdeviagem.domain.Despesa
+import io.github.joaopbmello.contasdeviagem.domain.ListaDeViagens
 import io.github.joaopbmello.contasdeviagem.domain.RepositorioDeViagens
 import io.github.joaopbmello.contasdeviagem.domain.Viagem
 import kotlinx.coroutines.Dispatchers
@@ -29,10 +30,10 @@ class ModuloDoAppTest {
     }
 
     @Test
-    fun montaORepositorioRemotoPorPadrao() {
-        val modulo = ModuloDoApp()
+    fun montaORepositorioComCacheAPartirDaPasta() {
+        val modulo = ModuloDoApp(pastaDeArquivos = "build/teste-modulo")
 
-        assertIs<RepositorioRemoto>(modulo.repositorio)
+        assertIs<RepositorioComCache>(modulo.repositorio)
     }
 
     @Test
@@ -55,7 +56,7 @@ class ModuloDoAppTest {
 }
 
 private class RepositorioVazio : RepositorioDeViagens {
-    override suspend fun listar(): List<Viagem> = emptyList()
+    override suspend fun listar(): ListaDeViagens = ListaDeViagens(emptyList())
 
     override suspend fun criarViagem(viagem: Viagem): Viagem = viagem
 
