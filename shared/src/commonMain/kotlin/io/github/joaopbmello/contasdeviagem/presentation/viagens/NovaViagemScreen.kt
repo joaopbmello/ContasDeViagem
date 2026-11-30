@@ -7,10 +7,6 @@ import io.github.joaopbmello.contasdeviagem.presentation.componentes.CampoData
 import io.github.joaopbmello.contasdeviagem.presentation.componentes.CampoFormulario
 import io.github.joaopbmello.contasdeviagem.presentation.componentes.FormularioBase
 
-/**
- * Formulário de nova viagem. A cidade de saída já vem preenchida com Natal/RN, de onde
- * as viagens partem, mas pode ser trocada.
- */
 @Composable
 fun NovaViagemScreen(
     formulario: FormularioViagem,
@@ -18,6 +14,8 @@ fun NovaViagemScreen(
     onSalvar: () -> Unit,
     onVoltar: () -> Unit,
     modifier: Modifier = Modifier,
+    aviso: String? = null,
+    salvando: Boolean = false,
 ) {
     FormularioBase(
         titulo = "Nova viagem",
@@ -26,6 +24,8 @@ fun NovaViagemScreen(
         onSalvar = onSalvar,
         onVoltar = onVoltar,
         modifier = modifier,
+        aviso = aviso,
+        salvando = salvando,
     ) {
         CampoFormulario(
             valor = formulario.destino,

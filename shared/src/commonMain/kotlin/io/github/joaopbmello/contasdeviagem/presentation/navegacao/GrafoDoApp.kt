@@ -60,10 +60,14 @@ private fun NavGraphBuilder.destinoDaViagem(
     composable<ViagemDetalhe>(deepLinks = listOf(navDeepLink<ViagemDetalhe>(basePath = BASE_DO_DEEP_LINK))) { entrada ->
         val id = entrada.toRoute<ViagemDetalhe>().id
         val estado by viagensViewModel.estado.collectAsStateWithLifecycle()
-        // Aberta por deep link, a viagem pode chegar antes de a lista terminar de carregar.
         when (val tela = estado.tela) {
             EstadoTela.Carregando -> Carregando(descricao = "Carregando a viagem")
-            is EstadoTela.Erro -> MensagemDeErro(tela.mensagem, onTentarDeNovo = viagensViewModel::tentarDeNovo)
+            is EstadoTela.Erro ->
+                MensagemDeErro(
+                    titulo = tela.titulo,
+                    mensagem = tela.mensagem,
+                    onTentarDeNovo = viagensViewModel::tentarDeNovo,
+                )
             EstadoTela.Vazio, is EstadoTela.Sucesso ->
                 ViagemScreen(
                     viagem = tela.viagensOuVazio.find { it.id == id },
@@ -94,6 +98,8 @@ private fun NavGraphBuilder.destinoNovaViagem(
             onFormularioChange = viewModel::alterar,
             onSalvar = viewModel::salvar,
             onVoltar = { navController.navigateUp() },
+            aviso = estado.aviso,
+            salvando = estado.salvando,
         )
     }
 }
@@ -124,6 +130,8 @@ private fun NavGraphBuilder.destinoNovaDespesa(
             onFormularioChange = viewModel::alterar,
             onSalvar = viewModel::salvar,
             onVoltar = { navController.navigateUp() },
+            aviso = estado.aviso,
+            salvando = estado.salvando,
         )
     }
 }

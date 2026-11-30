@@ -5,6 +5,7 @@ import io.github.joaopbmello.contasdeviagem.domain.TipoComprovante
 import io.github.joaopbmello.contasdeviagem.domain.Viagem
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
 
 @Serializable
 data class ViagemDto(
@@ -61,7 +62,9 @@ fun DespesaDto.paraDominio(): Despesa =
         data = data,
         cidade = cidade,
         descricao = descricao,
-        tipoComprovante = TipoComprovante.valueOf(tipoComprovante),
+        tipoComprovante =
+            TipoComprovante.entries.find { it.name == tipoComprovante }
+                ?: throw SerializationException("Tipo de comprovante desconhecido: $tipoComprovante"),
         valorEmCentavos = valorEmCentavos,
     )
 
