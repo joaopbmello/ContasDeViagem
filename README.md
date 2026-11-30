@@ -13,8 +13,8 @@ Aplicativo móvel para registro de despesas de viagem e geração da prestação
 ## Vídeos
 
 - Sprint 0: https://drive.google.com/file/d/1n7WC4DXrIGBSrXHMZNYD5Gspc28wOtb7/view
-- Sprint 1: https://drive.google.com/file/d/1rRtJx4mMn5j6U4KTWovo6HP-xtek0bT7/view?usp=sharing
-- Sprint 2: 
+- Sprint 1: https://drive.google.com/file/d/1rRtJx4mMn5j6U4KTWovo6HP-xtek0bT7/view
+- Sprint 2: https://drive.google.com/file/d/1iTW3hMi3hAV_zZxKdrnF4j1MntI30J8P/view
 
 ## Alvos
 
